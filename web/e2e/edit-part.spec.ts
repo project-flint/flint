@@ -1,4 +1,5 @@
 import { expect, ok, test } from './support/fixtures.ts';
+import { setDay } from './support/pick-day.ts';
 import { bikeWithChain, dayInput, hoursAgo, importRides } from './support/seed.ts';
 
 test('corrects the model, the day and what a part had ridden before', async ({ page, user }) => {
@@ -15,7 +16,11 @@ test('corrects the model, the day and what a part had ridden before', async ({ p
 	await expect(sheet).toContainText('Give the part a name.');
 	await sheet.getByLabel('Name').fill('Chain B');
 	await sheet.getByLabel('Brand and model').fill('Homemade 12');
-	await sheet.getByLabel('Mounted on').fill(dayInput(hoursAgo(24 * 30)));
+	await setDay(
+		page,
+		sheet.getByRole('button', { name: /^Mounted on:/ }),
+		dayInput(hoursAgo(24 * 30))
+	);
 	await sheet.getByLabel('Ridden before').fill('300');
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	await expect(sheet).toHaveCount(0);
@@ -51,10 +56,18 @@ test('moves a swap, but not before the old part went on', async ({ page, user })
 	await page.goto(`/parts/${fresh.id}`);
 	await page.getByRole('link', { name: 'Edit part' }).click();
 	const sheet = page.getByRole('dialog', { name: 'Edit Chain B' });
-	await sheet.getByLabel('Mounted on').fill(dayInput(hoursAgo(24 * 40)));
+	await setDay(
+		page,
+		sheet.getByRole('button', { name: /^Mounted on:/ }),
+		dayInput(hoursAgo(24 * 40))
+	);
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	await expect(sheet).toContainText('The part it replaced was mounted after that day.');
-	await sheet.getByLabel('Mounted on').fill(dayInput(hoursAgo(24 * 10)));
+	await setDay(
+		page,
+		sheet.getByRole('button', { name: /^Mounted on:/ }),
+		dayInput(hoursAgo(24 * 10))
+	);
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('Chain B saved')).toBeVisible();
 
@@ -80,7 +93,7 @@ test('sets when a part was last serviced, for its reminders', async ({ page, use
 		const day = dayInput(hoursAgo(24 * days));
 		await page.goto(`/parts/${chain.id}/edit`);
 		const sheet = page.getByRole('dialog', { name: 'Edit Chain A' });
-		await sheet.getByLabel('Wax', { exact: true }).fill(day);
+		await setDay(page, sheet.getByRole('button', { name: /^Wax:/ }), day);
 		await sheet.getByRole('button', { name: 'Save' }).click();
 		await expect(page.getByText('Chain A saved')).toBeVisible();
 		expect(dayInput(new Date((await status()).counted_from))).toBe(day);
@@ -122,7 +135,7 @@ test('moves the parts that came with a wheel along', async ({ page, user }) => {
 	const sheet = page.getByRole('dialog', { name: /^Edit/ });
 	await expect(sheet).toContainText('Parts that came with it get the same day.');
 	const day = dayInput(hoursAgo(24 * 40));
-	await sheet.getByLabel('Mounted on').fill(day);
+	await setDay(page, sheet.getByRole('button', { name: /^Mounted on:/ }), day);
 	await sheet.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('rear_wheel saved')).toBeVisible();
 
@@ -136,7 +149,7 @@ test('moves the parts that came with a wheel along', async ({ page, user }) => {
 	await page.goto(`/parts/${tire.id}/edit`);
 	const before = page.getByLabel(/^On Grinder before the/);
 	await expect(before).toHaveCount(0);
-	await page.getByLabel('Mounted on').fill(older);
+	await setDay(page, page.getByRole('button', { name: /^Mounted on:/ }), older);
 	await expect(before).toBeChecked();
 	await page.getByRole('button', { name: 'Save' }).click();
 	await expect(page.getByText('tire saved')).toBeVisible();
@@ -152,7 +165,10 @@ test('moves the parts that came with a wheel along', async ({ page, user }) => {
 	await expect(page.getByText('Mounted on rear_wheel')).toHaveCount(0);
 	await expect(page.getByText(/^Unmounted/)).toHaveCount(0);
 	await page.goto(`/parts/${tire.id}/edit`);
-	await expect(page.getByLabel('Mounted on')).toHaveValue(older);
+	const shown = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+	await expect(page.getByLabel('Mounted on')).toContainText(
+		shown.format(new Date(`${older}T00:00`))
+	);
 	await expect(before).toBeChecked();
 
 	// Not on the bike then, but on the wheel: one mount again.
@@ -168,4 +184,16 @@ test('moves the parts that came with a wheel along', async ({ page, user }) => {
 	const mounted = async (id: string) =>
 		ok(await user.api.GET('/v1/components/{id}', { params: { path: { id } } })).mount?.mounted_at;
 	expect(await mounted(cassette.id)).toBe(cassette.mount?.mounted_at);
+});
+
+test('Escape closes the calendar and leaves the form open', async ({ page, user }) => {
+	const { chain } = await bikeWithChain(user.api);
+	await page.goto(`/parts/${chain.id}`);
+	await page.getByRole('link', { name: 'Edit part' }).click();
+	await page.getByRole('button', { name: /^Mounted on:/ }).click();
+	const calendar = page.getByRole('group', { name: 'Mounted on' });
+	await expect(calendar).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(calendar).toHaveCount(0);
+	await expect(page.getByLabel('Ridden before')).toBeVisible();
 });
