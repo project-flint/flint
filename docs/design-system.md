@@ -310,6 +310,9 @@ styled in `web/src/routes/layout.css`. Browsers without them change at once.
 - **Picking a product** from a long list: the field with the chosen one is the search
   field once tapped, results in a menu below. A tap on one closes everything.
   "Other ..." is always among the results.
+- **Brand and model** of a part takes any text. What the catalog knows is suggested in
+  the same menu below the field, all of it before anything is typed; it closes when
+  nothing fits. Never the browser's own suggestion list.
 - **Swap**: pick the new part (own stock or catalog), say where the old one goes,
   date and distance prefilled.
 - **Retire** is for what is gone but was ridden (sold, worn, broken): it leaves
