@@ -155,7 +155,11 @@ test('sets up a reminder from the parts of a bike with one click', async ({
 	expect(await rules()).toEqual([]);
 });
 
-test('sets up your own reminder for a part without a suggestion', async ({ page, user }) => {
+test('sets up your own reminder for a part without a suggestion', async ({
+	page,
+	user,
+	isMobile
+}) => {
 	const part = ok(
 		await user.api.POST('/v1/components', { body: { name: 'GXP', type: 'bottom_bracket' } })
 	);
@@ -166,7 +170,7 @@ test('sets up your own reminder for a part without a suggestion', async ({ page,
 
 	const add = main.getByRole('button', { name: 'Add your own reminder, GXP' });
 	await add.click();
-	const form = page.getByRole('dialog', { name: 'Your own reminder: GXP' });
+	const form = partForm(page, isMobile, 'Your own reminder: GXP');
 	await form.getByRole('button', { name: 'Set up reminder' }).click();
 	await expect(form.getByText('Enter a number above zero.')).toBeVisible();
 	await form.getByRole('radio', { name: 'Replace' }).click();

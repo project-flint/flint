@@ -1,8 +1,8 @@
 <!--
   Wear of a part over the distance ridden: what was measured, the limit, where
   it is reached if it goes on like this, and below on the same axis its
-  services and bikes. Without a measurement an example shows, dimmed, with the
-  way to get a real one on top.
+  services and bikes. Without a measurement an example shows under a
+  half-transparent layer, with the way to get a real one on it.
 -->
 <script lang="ts">
 	import { RulerIcon } from 'phosphor-svelte';
@@ -219,7 +219,8 @@
 				</title>
 			</circle>
 		{/each}
-		{#each labelled as point (point.distance)}
+		<!-- Under the text on an example they would only be in the way. -->
+		{#each curve.example ? [] : labelled as point (point.distance)}
 			<text
 				x={middle(x(point.distance), 18)}
 				y={labelY(point)}
@@ -299,12 +300,10 @@
 	</header>
 	<div bind:clientWidth={width} class="relative mt-1 min-w-0 overflow-hidden">
 		{#if curve.example}
-			<div class="opacity-30">{@render chart()}</div>
-			<div class="absolute inset-0 flex items-center justify-center bg-card/40">
-				<div class="flex flex-col items-center gap-3 rounded-xl bg-card/85 px-6 py-4">
-					<p class="text-lead font-semibold">Measure to show the diagram</p>
-					{@render measure()}
-				</div>
+			{@render chart()}
+			<div class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-card/80">
+				<p class="text-lead font-semibold">Measure to show the diagram</p>
+				{@render measure()}
 			</div>
 		{:else}
 			{@render chart()}

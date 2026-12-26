@@ -330,15 +330,16 @@ styled in `web/src/routes/layout.css`. Browsers without them change at once.
   ride are folded. Wide screens show rides as a table with the ride in the pane.
 - **Part page** on wide screens (from 1280 px): the bike with the part lit and four
   figures, the wear curve for parts that are measured, what is mounted on it, and the
-  history as a table with where it was and how far it had been ridden by then. The pane
-  has the service rules, the actions and the facts; forms open there. Without a bike
+  history as a table with where it was and how far it had been ridden by then,
+  over the full width; the note column shows only if there is a note. The pane has the
+  service rules, the actions and the facts; forms open there. Without a bike
   there is no drawing and the figures are one row.
 - **Wear curve**: measured values over the distance ridden, never over time. A solid
   line up to the last value, dashed straight on to the limit, and "about" in the words,
   because it is a guess. On the same axis below: services as dots (what is due in
   amber) and a bar per time on a bike. Until something is measured, an example is
-  drawn in its place, dimmed under a half-transparent layer, labelled "Example" and
-  with "Measure to show the diagram" and the button on top.
+  drawn in its place under a half-transparent layer, labelled "Example". "Measure to
+  show the diagram" and the button stand right on the layer, without a box of their own.
 - **Not available yet**: a function that is designed but does not work yet stays in
   its place, in `muted` with a neutral "Coming soon" badge. A button without room for
   the badge is dimmed; pressing it says so in a toast, and a mouse gets a tooltip.

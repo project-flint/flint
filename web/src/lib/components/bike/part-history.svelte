@@ -26,6 +26,9 @@
 	const kept = $derived(rows.filter((row) => !hiddenEntries.ids.includes(row.recordId)));
 	const shown = $derived(kept.filter((row) => filter === 'all' || row.kind === filter));
 
+	/** Without a single note the other columns share the whole width. */
+	const noted = $derived(shown.some((row) => row.note !== ''));
+
 	let correcting = $state.raw<LoggedService | null>(null);
 
 	const filters: { value: HistoryFilter; label: string }[] = [
@@ -59,7 +62,9 @@
 						<th scope="col" class={head}>What</th>
 						<th scope="col" class={head}>Where</th>
 						<th scope="col" class={cn(head, 'text-right')}>Ridden by then</th>
-						<th scope="col" class={cn(head, note)}>Note</th>
+						{#if noted}
+							<th scope="col" class={cn(head, note)}>Note</th>
+						{/if}
 						<th scope="col" class={head}><span class="sr-only">Actions</span></th>
 					</tr>
 				</thead>
@@ -72,17 +77,20 @@
 							<td class={cn(cell, 'w-1/2 max-w-0 min-w-40')}>
 								<span class="block truncate font-medium" title={row.text}>{row.text}</span>
 							</td>
-							<td class={cn(cell, 'max-w-40 truncate')}>{row.where}</td>
+							<td class={cn(cell, 'truncate', noted ? 'max-w-40' : 'w-1/4 max-w-0 min-w-40')}>
+								{row.where}
+							</td>
 							<td class={cn(cell, 'text-right')}>
 								{row.ridden === null ? '' : formatDistance(row.ridden, units)}
 							</td>
-							<td class={cn(cell, note, 'w-1/2 max-w-0 min-w-32 text-muted-foreground')}>
-								<span class="block truncate" title={row.note}>{row.note}</span>
-							</td>
+							{#if noted}
+								<td class={cn(cell, note, 'w-1/2 max-w-0 min-w-32 text-muted-foreground')}>
+									<span class="block truncate" title={row.note}>{row.note}</span>
+								</td>
+							{/if}
 							<td class="w-0 rounded-r-md pr-1.5">
-								<!-- With a mouse only on the row pointed at; keys and touch always reach them. -->
 								<div
-									class="flex justify-end desktop:opacity-0 desktop:group-focus-within:opacity-100 desktop:group-hover:opacity-100"
+									class="flex justify-end text-muted-foreground group-focus-within:text-foreground group-hover:text-foreground"
 								>
 									{#if service !== null}
 										<Button
