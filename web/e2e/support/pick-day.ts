@@ -1,9 +1,10 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 /** Picks a day ("2026-11-02") in the calendar that is open, by way of its year and month. */
 export async function pickDay(page: Page, day: string): Promise<void> {
 	const date = new Date(`${day}T00:00`);
-	const calendar = page.getByRole('dialog').getByRole('group');
+	// The innermost: a form has groups too.
+	const calendar = page.getByRole('dialog').getByRole('group').last();
 	const say = (options: Intl.DateTimeFormatOptions) =>
 		new Intl.DateTimeFormat('en-US', options).format(date);
 
@@ -14,4 +15,11 @@ export async function pickDay(page: Page, day: string): Promise<void> {
 	}
 	await calendar.getByRole('button', { name: say({ month: 'long', year: 'numeric' }) }).click();
 	await calendar.getByRole('button', { name: say({ dateStyle: 'full' }) }).click();
+}
+
+/** Opens the calendar of a day in a form, picks the day and closes it. */
+export async function setDay(page: Page, field: Locator, day: string): Promise<void> {
+	await field.click();
+	await pickDay(page, day);
+	await page.getByRole('button', { name: 'Done', exact: true }).click();
 }

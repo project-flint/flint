@@ -180,6 +180,9 @@ Parts and More. Actions on a part open as a sheet from the bottom.
   on phones. A tap on the month leads to the months of a year. Days to come cannot be
   picked, today has an outline, the picked day is inverse. What is picked holds at once;
   "Done" only closes, "Reset" goes back to the usual. One sentence says what then counts.
+  Shared parts: `ui/calendar.svelte` (the month), `day/day-window.svelte` (the window or
+  sheet around it) and `day/day-field.svelte` (a row of a form with name and day). A new
+  form with a day uses `day-field`.
 - **Detail pane**: 344 px, 392 px from 1536 px. Clicking a row fills it. Log service, swap
   and unmount happen in the pane, so the table stays visible; no dialogs.
 - **Hover** shows row actions (log service, swap, more). The same actions are in
