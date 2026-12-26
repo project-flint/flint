@@ -23,6 +23,7 @@ INSERT INTO chain_seed (brand, model, mpn, speeds) VALUES
     ('Shimano',    'CN-LG500',                      NULL,              '{10,11}'),
     ('Shimano',    'CN-M7100',                      NULL,              '{12}'),
     ('SRAM',       'PC-X1',                         'CN-X-1-A1',       '{11}'),
+    ('SRAM',       'SX Eagle',                      NULL,              '{12}'),
     ('SRAM',       'Eagle 70 Transmission Flattop', 'CN-TTYP-70-A1',   '{12}'),
     ('SRAM',       'GX Eagle Transmission Flattop', 'CN-TTYP-GX-A1',   '{12}'),
     ('SRAM',       'X0 Eagle Transmission Flattop', 'CN-TTYP-X0-A1',   '{12}'),
