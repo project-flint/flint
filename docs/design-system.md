@@ -36,7 +36,7 @@ is the only colour that speaks.
 | `background`             | App ground                                                               |
 | `panel`                  | Navigation bar, side menu, detail pane, sheets, nested rows              |
 | `surface`                | List segments, tiles, search fields, hovered table rows                  |
-| `raised`                 | Tonal buttons, unselected segments of a button group, menus              |
+| `raised`                 | Tonal buttons, the track of a choice row, menus                          |
 | `selected`               | Current nav item, selected table row                                     |
 | `foreground` / `muted`   | Primary and secondary text. `foreground` also fills whatever is selected |
 | `border`                 | Decorative hairlines and key caps                                        |
@@ -54,7 +54,8 @@ from shadows or outlines. Only menus have a shadow.
 
 **Amber means "this needs you" or "do this".** It marks what is due or soon and
 fills the main action. It never marks a selection: selected options, switches and
-the focus ring use `foreground` on `background`, the selected row `selected`.
+the focus ring use `foreground` on `background`, the selected row `selected`. The
+one exception is the logo, whose upper half is always amber.
 
 In light mode amber is only ever a fill with dark text. Amber text uses the darker
 `status.soon.fg`.
@@ -71,7 +72,8 @@ Status is never told by colour alone. It always has its own shape and its own wo
 
 - **Bars show what is left**, never what is used up. A bar is amber when the part
   is soon or due, otherwise `gauge`. It is decoration (`aria-hidden`); the value
-  next to it says the same. The one exception is the rule card, see below.
+  next to it says the same. The exceptions are the rule card and the parts of a
+  ride, see below.
 - **Every distance says what it is**: "left" or "over" for a rule, "ridden" for
   distance behind the part. Where a column header says it, the cell doesn't repeat it.
 - **Due card**: the most urgent job on a page is an amber card at the top of its
@@ -85,6 +87,11 @@ Status is never told by colour alone. It always has its own shape and its own wo
   once, with Undo. An interval in another unit is only in the list. Newer guidance is
   offered in a box with "Use" and "Keep", never applied by itself. "Push back" shows
   once the rule is soon or due, before that there is nothing to push back.
+- **Parts of a ride**: the bar runs along the row and fills with what was _ridden_ up
+  to and including the ride, towards the limit. The piece the ride added is
+  `foreground` at the end of the fill, with its share of the interval beside it
+  ("+8%"). Once over, a mark shows where the limit was. A rule whose days run out
+  first has no such piece, the ride took nothing of it.
 - **Badges**: the side menu shows "1 due" as a pill and "5 days" as soon next to a
   bike. Rides carries a neutral badge with the number of rides that need a decision.
 
@@ -126,15 +133,15 @@ Sentence case everywhere, no uppercase labels.
 
 ## Shape and density
 
-| Radius | px  | Use                                         |
-| ------ | --- | ------------------------------------------- |
-| `xs`   | 4   | Inner corners between list segments         |
-| `sm`   | 8   | Inner corners of a button group, menu items |
-| `md`   | 10  | Table rows, icon buttons on desktop         |
-| `lg`   | 16  | Text fields, toasts, menus                  |
-| `xl`   | 20  | Outer corners of a list group, cards        |
-| `2xl`  | 28  | Top corners of sheets                       |
-| `pill` |     | Buttons, search, nav items, status pill     |
+| Radius | px  | Use                                     |
+| ------ | --- | --------------------------------------- |
+| `xs`   | 4   | Inner corners between list segments     |
+| `sm`   | 8   | Menu items                              |
+| `md`   | 10  | Table rows, icon buttons on desktop     |
+| `lg`   | 16  | Text fields, toasts, menus              |
+| `xl`   | 20  | Outer corners of a list group, cards    |
+| `2xl`  | 28  | Top corners of sheets                   |
+| `pill` |     | Buttons, search, nav items, status pill |
 
 | Size (`size.*`) | Phone                     | Desktop                    |
 | --------------- | ------------------------- | -------------------------- |
@@ -160,6 +167,8 @@ Parts and More. Actions on a part open as a sheet from the bottom.
   is no More. A mouse on the closed menu opens it over the page after 0.12 s, and it
   closes again once the mouse is gone; nothing moves. The button at the top opens or
   closes it for good: then the page makes room, and the browser remembers it.
+  Open for good, it has the logo at the top, which leads to Garage, and the button to
+  the right of it. Closed, also under the mouse, there is only the button.
 - **Main column**: a sortable table with a heading per group. It answers "what is
   next" without a click.
 - **Detail pane**: 344 px, 392 px from 1536 px. Clicking a row fills it. Log service, swap
@@ -199,7 +208,8 @@ tonal.
 | **Segmented list**  | The base of every screen. Rows in `surface`, 2 px apart (`space.segment`), inner corners `xs`, outer corners `xl`. A row has a leading icon (24), name, secondary line, value with bar. Nested rows use `panel` and are indented to the name. |
 | **Section label**   | `small`, medium, `muted`, above a list. No divider lines.                                                                                                                                                                                     |
 | **Button**          | _Main_: `primary` fill, one per screen. _Tonal_: `raised`. _On a due card_: `status.due.fg` fill with `status.due.action` text. _Icon only_: no fill, with `aria-label`.                                                                      |
-| **Button group**    | 2 px apart, outer ends round, inner corners `sm`. For choices (Stock / Retired, Metric / Imperial, Parts / Log / Rides) the selected one is a `foreground` pill with `background` text.                                                       |
+| **Choice row**      | One round `raised` track, the selected choice is a `foreground` pill in it, 4 px from the edge (desktop 3). For choices (Stock / Retired, Metric / Imperial, Parts / Log / Rides). Too many for one line: single pills that wrap.             |
+| **Action row**      | Tonal buttons side by side, 8 px apart, each a pill of its own (Service / Swap / Unmount). Never on a track: that means a choice.                                                                                                             |
 | **Status value**    | Due pill, soon text or plain value, see [Status](#status).                                                                                                                                                                                    |
 | **Bar**             | 6 px high, 84 px wide in rows, 64 px in tables.                                                                                                                                                                                               |
 | **Navigation bar**  | 80 px on `panel`. The current item has a 56 × 32 pill in `selected` and a filled icon.                                                                                                                                                        |
@@ -295,7 +305,7 @@ styled in `web/src/routes/layout.css`. Browsers without them change at once.
 
 ## Patterns
 
-- **Log service**: types as a button group with the due one selected, optional
+- **Log service**: types as a choice row with the due one selected, optional
   measurement, date, main action. Afterwards a toast with Undo.
 - **Picking a product** from a long list: the field with the chosen one is the search
   field once tapped, results in a menu below. A tap on one closes everything.
@@ -308,7 +318,9 @@ styled in `web/src/routes/layout.css`. Browsers without them change at once.
 - **Delete** is for entries made by mistake. Where it changes other numbers (a bike,
   a part) there is no Undo: a sheet says what is lost, and for something that was
   ridden the main action is "Retire instead".
-- **Push back**: presets in the unit of the rule, with the new due point.
+- **Push back**: presets in the unit of the rule, with the new due point. In the
+  service sheet its tab stays whatever service is chosen: it is about the chosen one
+  if that can be pushed back, else about the most urgent one, and names it.
 - **Choosing between rides** that overlap: pick the one to keep, then a toast with
   Undo.
 - **Ride**: its numbers, its bike, and what it did to the parts, as things stood
