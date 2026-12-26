@@ -170,7 +170,7 @@
 			<h2 id="parts-on-it" class="px-2.5 text-lead font-semibold">Parts on it</h2>
 			<ul class="segments">
 				{#each view.children as child (child.id)}
-					<PartRow icon row={child} depth={child.depth} />
+					<PartRow icon row={child} {units} depth={child.depth} />
 				{/each}
 			</ul>
 		</section>
