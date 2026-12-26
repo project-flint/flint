@@ -7,18 +7,21 @@
 	import { tick } from 'svelte';
 	import { CaretDownIcon, CaretLeftIcon, CaretRightIcon } from 'phosphor-svelte';
 	import { addDays, addMonths, firstWeekday, weekday, weeksOf } from '#lib/calendar.js';
-	import { startOfDay } from '#lib/day.js';
+	import { startOfDay, toDayInput } from '#lib/day.js';
 	import { formatLongMonthYear } from '#lib/format.js';
 	import { cn } from '#lib/utils.js';
 	import { Button } from './button/index.js';
 
 	let {
 		value = $bindable(),
+		min = '',
 		max,
 		label
 	}: {
 		/** As in a date input, empty for none. */
 		value: string;
+		/** The first day to pick, if there is one. */
+		min?: string;
 		/** The last day to pick. */
 		max: string;
 		/** What the day is, e.g. "Mounted on". */
@@ -31,6 +34,7 @@
 	let view = $state<'days' | 'months'>('days');
 	let grid = $state<HTMLElement>();
 
+	const today = toDayInput(new Date());
 	const start = firstWeekday(navigator.language);
 	const weeks = $derived(weeksOf(at, start));
 	const year = $derived(at.slice(0, 4));
@@ -40,9 +44,9 @@
 	const longDay = new Intl.DateTimeFormat('en-US', { dateStyle: 'full' });
 	const shortMonth = new Intl.DateTimeFormat('en-US', { month: 'short' });
 
-	/** To a day, but never past the last one. */
+	/** To a day, but never past the first or last one. */
 	function show(day: string): void {
-		cursor = day > max ? max : day;
+		cursor = day > max ? max : day < min ? min : day;
 	}
 
 	function turn(by: 1 | -1): void {
@@ -51,6 +55,10 @@
 
 	const canGoOn = $derived(
 		view === 'days' ? at.slice(0, 7) < max.slice(0, 7) : year < max.slice(0, 4)
+	);
+
+	const canGoBack = $derived(
+		view === 'days' ? at.slice(0, 7) > min.slice(0, 7) : year > min.slice(0, 4)
 	);
 
 	function target(event: KeyboardEvent): string | null {
@@ -121,6 +129,7 @@
 			variant="ghost"
 			size="icon"
 			aria-label={view === 'days' ? 'Month before' : 'Year before'}
+			disabled={!canGoBack}
 			onclick={() => {
 				turn(-1);
 			}}
@@ -162,8 +171,8 @@
 										tabindex={day === at ? 0 : -1}
 										aria-label={longDay.format(startOfDay(day))}
 										aria-pressed={day === value}
-										aria-current={day === max ? 'date' : undefined}
-										disabled={day > max}
+										aria-current={day === today ? 'date' : undefined}
+										disabled={day > max || day < min}
 										onkeydown={(event: KeyboardEvent) => void onkeydown(event)}
 										onclick={() => {
 											value = day;
@@ -173,7 +182,7 @@
 											cell,
 											'size-touch desktop:size-9',
 											day === value ? picked : 'enabled:hover:bg-raised',
-											day === max && day !== value && 'border border-muted-foreground'
+											day === today && day !== value && 'border border-muted-foreground'
 										)}
 									>
 										{Number(day.slice(8))}
@@ -194,7 +203,7 @@
 					type="button"
 					aria-label={formatLongMonthYear(startOfDay(first))}
 					aria-pressed={current}
-					disabled={first > max}
+					disabled={first > max || first.slice(0, 7) < min.slice(0, 7)}
 					onclick={() => {
 						show(current ? value : first);
 						view = 'days';

@@ -1,10 +1,9 @@
 <!-- A day as a row of a form: what it is, the day, and our calendar behind it. -->
 <script lang="ts">
-	import { CaretDownIcon } from 'phosphor-svelte';
 	import Calendar from '#lib/components/ui/calendar.svelte';
 	import { startOfDay, toDayInput } from '#lib/day.js';
 	import { formatShortDate } from '#lib/format.js';
-	import { cn } from '#lib/utils.js';
+	import DayRow from './day-row.svelte';
 	import DayWindow from './day-window.svelte';
 
 	let {
@@ -47,20 +46,7 @@
 				}}
 	>
 		{#snippet trigger(props: Record<string, unknown>, open: boolean)}
-			<button
-				{...props}
-				type="button"
-				aria-label={`${label}: ${text}`}
-				aria-describedby={describedby}
-				class="flex min-h-[inherit] w-full items-center gap-2 rounded-[inherit] px-4 text-left -outline-offset-2"
-			>
-				<span class="flex-1 font-medium">{label}</span>
-				<span class={cn(value === '' ? 'text-muted-foreground' : 'font-semibold')}>{text}</span>
-				<CaretDownIcon
-					aria-hidden="true"
-					class={cn('size-4 text-muted-foreground', open && 'rotate-180')}
-				/>
-			</button>
+			<DayRow {...props} {label} {text} {open} empty={value === ''} {describedby} />
 		{/snippet}
 		<Calendar {label} max={toDayInput(now)} bind:value />
 	</DayWindow>

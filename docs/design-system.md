@@ -181,8 +181,9 @@ Parts and More. Actions on a part open as a sheet from the bottom.
   picked, today has an outline, the picked day is inverse. What is picked holds at once;
   "Done" only closes, "Reset" goes back to the usual. One sentence says what then counts.
   Shared parts: `ui/calendar.svelte` (the month), `day/day-window.svelte` (the window or
-  sheet around it) and `day/day-field.svelte` (a row of a form with name and day). A new
-  form with a day uses `day-field`.
+  sheet around it), `day/day-field.svelte` (a row of a form with name and day) and
+  `day/moment-field.svelte` (the same with a time below the month). A new form with a day
+  uses one of the last two, never the browser's date field.
 - **Detail pane**: 344 px, 392 px from 1536 px. Clicking a row fills it. Log service, swap
   and unmount happen in the pane, so the table stays visible; no dialogs.
 - **Hover** shows row actions (log service, swap, more). The same actions are in
