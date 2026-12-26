@@ -173,6 +173,10 @@ Parts and More. Actions on a part open as a sheet from the bottom.
   next" without a click.
 - **Detail pane**: 344 px, 392 px from 1536 px. Clicking a row fills it. Log service, swap
   and unmount happen in the pane, so the table stays visible; no dialogs.
+- **Setting up a bike** is one page on wide screens (from 1280 px), three steps on a phone:
+  kind of bike, then a line per part with the day it was mounted and its reminders. The
+  pane has the bike with the part under the pointer lit, name, distance, what is added
+  and the button (`Ctrl ↵`). A reminder is there only as long as its part is ticked.
 - **Hover** shows row actions (log service, swap, more). The same actions are in
   the row menu and the pane, so they never depend on hover.
 - **Keys**: arrows move the selection, `L` logs service, `S` swaps, `/` searches,
